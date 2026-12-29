@@ -2,7 +2,7 @@
 const CACHE = 'tsuzuri-v2';
 // 大きくて変わらない辞書は、保存済みのものを優先する
 const DICT = ['dict.txt', 'conn.txt'];
-const FILES = ['./', 'special-elite.woff2', 'manifest.webmanifest', 'kanji.js', ...DICT, 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'special-elite.woff2', 'manifest.webmanifest', 'kanji.js', ...DICT, 'icon-typewriter-192.png', 'icon-typewriter-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
