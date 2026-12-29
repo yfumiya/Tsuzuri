@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Tsuzuri</title>
-<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper and carriage move under a fixed typing point, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and join a stack of memos. Blue typewriter body, white paper, Japanese and English input.">
+<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper and carriage move under a fixed typing point, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and join a stack of memos. Cream typewriter body with round black keys, white paper, Japanese (with kanji conversion) and English input.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#86aab5" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#1d2a30" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f8f3e7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
 @font-face{font-family:"Special Elite";src:url(special-elite.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#86aab5,#1d2a30);--body:light-dark(#4f7885,#2c414a);--edge:light-dark(#3f6472,#3a535e);--paper:light-dark(#fcfcfa,#dcdad4);--ink:#1d1d22;--red:#b8301f;--on:#fff;
---cw:min(11px,2.43vw);--fs:calc(var(--cw)*1.76);--lh:calc(var(--cw)*3);--pad:calc(var(--cw)*2.6);--lead:calc(var(--cw)*9);--deck:calc(64px + env(safe-area-inset-bottom));--type:"Special Elite","Noto Serif JP","Noto Serif CJK JP",serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f8f3e7;--body:#ede5d2;--edge:#d9ceb5;--paper:#fffefb;--ink:#1d1d22;--red:#b8301f;--on:#3b372e;
+--cw:min(11px,2.43vw);--fs:calc(var(--cw)*1.76);--lh:calc(var(--cw)*3);--pad:calc(var(--cw)*2.6);--lead:calc(var(--cw)*9);--row:min(54px,6.6dvh);--keys:calc(var(--row)*4 + 14px);--deck:calc(56px + var(--keys) + env(safe-area-inset-bottom));--type:"Special Elite","Noto Serif JP","Noto Serif CJK JP",serif}
 *{box-sizing:border-box;min-width:0}
+.sys{--keys:0px;--deck:calc(56px + env(safe-area-inset-bottom))}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type);overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -28,7 +27,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 #stage{position:fixed;inset:0;height:100dvh;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .car{position:absolute;left:50%;top:0;width:0;height:100%;transition:transform 70ms linear}
 .car.ret{transition:transform .26s cubic-bezier(.3,0,.3,1)}
-.paper{position:absolute;top:0;left:calc(var(--cw)*-14 - var(--pad));width:calc(var(--cw)*28 + var(--pad)*2);background:var(--paper);box-shadow:0 0 14px #0003;transition:transform .13s ease-out;will-change:transform}
+.paper{position:absolute;top:0;left:calc(var(--cw)*-14 - var(--pad));width:calc(var(--cw)*28 + var(--pad)*2);background:var(--paper);box-shadow:0 0 14px #5a4a2433;transition:transform .13s ease-out;will-change:transform}
 .paper.drag{transition:none}
 .date{position:absolute;top:calc(var(--cw)*3.2);right:var(--pad);color:var(--red);font-size:calc(var(--cw)*1.45);line-height:1;opacity:.85}
 .rows{position:absolute;top:var(--lead);left:var(--pad)}
@@ -46,9 +45,28 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 .on #point{opacity:1}
 #point b{position:absolute;bottom:0;left:0;width:calc(var(--cw)*1.1);height:3px;background:var(--red)}
 #slug{position:absolute;left:50%;bottom:calc(var(--deck) + 4px);width:calc(var(--cw)*1.5);height:34px;margin-left:calc(var(--cw)*-1.3);border-radius:3px 3px 0 0;background:linear-gradient(90deg,#8d9196,#d5d8db,#8d9196);opacity:0}
-#deck{position:absolute;inset:auto 0 0;height:var(--deck);padding:0 max(10px,calc(50% - 260px)) env(safe-area-inset-bottom);background:var(--body);border-top:2px solid var(--edge);color:var(--on);display:flex;justify-content:space-between;align-items:center;touch-action:manipulation;z-index:5}
-#deck button{width:64px;height:56px;display:grid;place-items:center;position:relative}
-#deck button:active{transform:translateY(2px)}
+#deck{position:absolute;inset:auto 0 0;height:var(--deck);padding:0 max(0px,calc(50% - 290px)) env(safe-area-inset-bottom);background:var(--body);border-top:2px solid var(--edge);color:var(--on);z-index:5;touch-action:none}
+.bar{height:54px;padding:0 6px;display:flex;justify-content:space-between;align-items:center}
+.bar button{width:64px;height:54px;display:grid;place-items:center}
+.bar button:active{transform:translateY(2px)}
+#cand{position:absolute;left:0;right:0;top:0;height:54px;padding:0 8px;background:var(--paper);border-bottom:1px solid var(--edge);display:flex;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;color:var(--ink)}
+#cand[hidden]{display:none}#cand::-webkit-scrollbar{display:none}
+#cand button{flex:none;height:53px;min-width:48px;padding:0 13px;font-size:19px;white-space:nowrap;border-bottom:3px solid transparent}
+#cand .cur{border-color:var(--red)}
+#keys{height:var(--keys);padding:2px 4px 12px}
+.sys #keys{display:none}
+.kr{display:flex;height:var(--row);justify-content:center}
+.key{flex:1 1 0;max-width:58px;height:100%;padding:0;display:grid;place-items:center;touch-action:none}
+.key.gap{pointer-events:none;flex-grow:.5}
+.key.big{flex-grow:1.5;max-width:87px}.key.bar1{flex-grow:4.2;max-width:none}
+.key span{display:grid;place-items:center;width:min(calc(100% - 4px),calc(var(--row) - 9px));aspect-ratio:1;border-radius:50%;color:#fbf6e8;font-size:19px;line-height:1;padding-top:3px;background:radial-gradient(circle at 50% 28%,#4b4a4c,#222225 62%);border:2.5px solid #cbc8c0;box-shadow:0 0 0 1px #8b867a,0 4px 0 #8f8a7e,0 6px 7px #4a3c1a55;transition:transform .05s,box-shadow .05s}
+.key.big span,.key.bar1 span{aspect-ratio:auto;width:calc(100% - 6px);height:calc(var(--row) - 13px);border-radius:99px;font-size:15px}
+.key.bar1 span{font-size:16px}
+.key svg{width:21px;height:21px;margin-top:-3px}
+.key.ent span{background:radial-gradient(circle at 50% 20%,#d4503d,#a52a1a 70%)}
+.key.lit span{border-color:#d4503d;box-shadow:0 0 0 1px #a52a1a,0 4px 0 #8f8a7e,0 6px 7px #4a3c1a55}
+.key.down span{transform:translateY(4px);box-shadow:0 0 0 1px #8b867a,0 0 0 #8f8a7e,0 1px 2px #4a3c1a66}
+.key small{font-size:15px;opacity:.5}.key small.o{opacity:1}
 #mute.off .wave{display:none}#mute:not(.off) .cross{display:none}
 #in{position:absolute;left:0;width:100%;bottom:calc(var(--deck) + 40px);height:24px;opacity:0;font-size:16px;border:0;padding:0;resize:none;pointer-events:none;white-space:pre;overflow:hidden}
 </style>
@@ -59,11 +77,16 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
   </div>
   <div id="slug"></div>
   <div id="point"><b></b></div>
-  <textarea id="in" aria-label="メモ" autocomplete="off" spellcheck="false"></textarea>
+  <textarea id="in" aria-label="メモ" autocomplete="off" spellcheck="false" inputmode="none"></textarea>
   <div id="deck">
+    <div class="bar">
     <button id="open" aria-label="メモの束を開く"><svg viewBox="0 0 24 24"><path d="M7 7h12v13H7zM5 17V4h11"/></svg></button>
     <button id="mute" aria-label="音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <button id="kbd" aria-label="キーボードを切り替える"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M10.500 10h.01M14 10h.01M17 10h.01M8 14h8"/></svg></button>
     <button id="pull" aria-label="紙を引き抜いて新しい紙を入れる"><svg viewBox="0 0 24 24"><path d="M6 14V8M18 14V8M3 16h18v4H3zM12 13V3M8.500 6.500L12 3l3.500 3.500"/></svg></button>
+    </div>
+    <div id="cand" aria-label="変換候補" hidden></div>
+    <div id="keys"></div>
   </div>
 </main>
 
@@ -77,7 +100,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 .sheet div{position:absolute;right:6px;top:2px;display:flex}
 .sheet div button{width:44px;height:44px;display:grid;place-items:center;color:#5d6166}
 .sheet div svg{width:20px;height:20px}
-#back{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:60px;height:60px;border-radius:50%;background:var(--body);color:var(--on);display:grid;place-items:center;box-shadow:0 2px 10px #0004}
+#back{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:60px;height:60px;border-radius:50%;background:#26262a;color:#fbf6e8;border:2.5px solid #cbc8c0;display:grid;place-items:center;box-shadow:0 3px 9px #4a3c1a55}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#1d1d22;color:#fff;border-radius:8px;display:flex;align-items:center;font-size:15px;white-space:nowrap}
 #toast[hidden]{display:none}
 #toast span{padding:12px 16px}#toast button{padding:0 16px;height:46px;color:#ffb3a6}
@@ -88,6 +111,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 </section>
 <div id="toast" role="status" hidden><span></span><button>元に戻す</button></div>
 
+<script src="kanji.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), KEY='tsuzuri.v1', COLS=28;
@@ -162,7 +186,7 @@ function layout(text){
     if(c==='\n'||c==='\r\n'){rows.at(-1).push({c:'\n',i,w:0,x:col});rows.push([]);col=0;i+=c.length;continue}
     const w=c==='\t'?2:wide(c)?2:1;
     let row=rows.at(-1);
-    const hangs=c===' '||c===' '||(HANG.includes(c)&&col<=COLS);
+    const hangs=c===' '||c==='\u3000'||(HANG.includes(c)&&col<=COLS);
     if(col+w>COLS&&!hangs){
       let k=row.length;
       if(w===1)while(k>0&&row[k-1].w===1&&row[k-1].c!==' ')k--;
@@ -190,13 +214,14 @@ const esc={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
 const rnd=n=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);return((n^(n>>>15))>>>0)/4294967296};
 let rows=[[]],html=[],roll=0,free=false,focused=false,lastRow=0;
 let pend=null,fresh=null;           // [開始,終了]
+let comp=null,seenSel='';           // 専用キーボードで変換中の読み
 function rowHTML(row){
   let out='',prev=7;
   const a=box.selectionStart,b=box.selectionEnd;
   for(const g of row){
     if(g.c==='\n')continue;
     const n=g.c.codePointAt(0),h=n*7919+prev*31+g.x*104729;prev=n;
-    if(g.c===' '||g.c==='\t'||g.c===' ')if(a===b)continue;
+    if(g.c===' '||g.c==='\t'||g.c==='\u3000')if(a===b)continue;
     let k=g.w===2?'w':'',d='';
     if(pend&&g.i>=pend[0]&&g.i<pend[1])k+=' p';
     else if(fresh&&g.i>=fresh[0]&&g.i<fresh[1]){k+=' n';d=';--d:'+Math.min(g.i-fresh[0],9)*45+'ms'}
@@ -212,6 +237,7 @@ function measure(){
   cw=$('paper').offsetWidth/(COLS+5.2);H=stage.clientHeight;deckH=$('deck').offsetHeight;
 }
 function paint(){
+  seenSel=box.selectionStart+'/'+box.selectionEnd;
   rows=layout(box.value);
   for(let r=0;r<rows.length;r++){
     const s=rowHTML(rows[r]);
@@ -290,11 +316,11 @@ function commit(){
 }
 box.addEventListener('compositionstart',()=>{base=box.value});
 box.addEventListener('compositionend',()=>{if(base!==null)typed(true)});
-box.addEventListener('input',()=>typed(false));
+box.addEventListener('input',()=>{if(comp){comp=pend=null;strip()}typed(false)});
 box.addEventListener('keydown',wake);
 box.addEventListener('focus',()=>{focused=true;free=false;paint()});
-box.addEventListener('blur',()=>{focused=false;pend=null;base=null;paint()});
-document.addEventListener('selectionchange',()=>{if(focused&&box.value===was){fresh=null;free=false;paint()}});
+box.addEventListener('blur',()=>{focused=false;endComp();pend=null;base=null;paint()});
+document.addEventListener('selectionchange',()=>{if(focused&&box.value===was&&seenSel!==box.selectionStart+'/'+box.selectionEnd){endComp();fresh=null;free=false;paint()}});
 
 /* ---------- 紙に触る ---------- */
 let g=null,glide=0;
@@ -335,7 +361,7 @@ function lift(e){
     const row=rows[r],hit=row.find(q=>q.c==='\n'||x<q.x+q.w/2);
     at=hit?hit.i:row.length?row.at(-1).i+row.at(-1).c.length:at;
   }
-  free=false;box.focus({preventScroll:true});box.setSelectionRange(at,at);paint();
+  endComp();free=false;box.focus({preventScroll:true});box.setSelectionRange(at,at);paint();caps();
 }
 stage.addEventListener('pointerup',lift);stage.addEventListener('pointercancel',lift);
 
@@ -344,13 +370,13 @@ function feed(){
   if(!calm)$('paper').animate([{transform:`translateY(${H}px)`},{transform:$('paper').style.transform}],{duration:380,easing:'cubic-bezier(.2,.7,.3,1)'});
 }
 function load(m){
-  memo=m;S.cur=m.id;pend=fresh=base=null;free=false;
+  memo=m;S.cur=m.id;pend=fresh=base=comp=null;strip();free=false;
   box.value=was=m.text;box.setSelectionRange(m.text.length,m.text.length);
-  save();paint();
+  save();paint();caps();
 }
-for(const id of['pull','mute'])$(id).addEventListener('pointerdown',e=>e.preventDefault());
+for(const id of['pull','mute','kbd'])$(id).addEventListener('pointerdown',e=>e.preventDefault());
 $('pull').onclick=()=>{
-  wake();
+  wake();endComp();
   if(!box.value.trim())return;
   const hadFocus=focused;
   if(!calm){
@@ -412,9 +438,175 @@ $('back').onclick=shut;
 addEventListener('popstate',()=>{pushed=false;$('pile').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pile').hidden)shut()});
 
+/* ---------- タイプライターのキーボード ---------- */
+const ROMA={};
+{
+  const v='aiueo',t={'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',r:'らりるれろ',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ',x:'ぁぃぅぇぉ',l:'ぁぃぅぇぉ'};
+  for(const c in t)[...t[c]].forEach((k,i)=>ROMA[c+v[i]]=k);
+  const y={ky:'き',gy:'ぎ',sy:'し',zy:'じ',jy:'じ',ty:'ち',cy:'ち',dy:'ぢ',ny:'に',hy:'ひ',by:'び',py:'ぴ',my:'み',ry:'り',sh:'し',ch:'ち',j:'じ'};
+  for(const c in y)['ゃ','ぃ','ゅ','ぇ','ょ'].forEach((k,i)=>ROMA[c+v[i]]=y[c]+k);
+  const f={f:'ふ',v:'ゔ',ts:'つ',wh:'う',q:'く'};
+  for(const c in f)['ぁ','ぃ','','ぇ','ぉ'].forEach((k,i)=>ROMA[c+v[i]]=f[c]+k);
+  Object.assign(ROMA,{ya:'や',yu:'ゆ',yo:'よ',ye:'いぇ',wa:'わ',wi:'うぃ',we:'うぇ',wo:'を',shi:'し',chi:'ち',ji:'じ',nn:'ん',"n'":'ん',ca:'か',ci:'し',cu:'く',ce:'せ',co:'こ',thi:'てぃ',tha:'てゃ',thu:'てゅ',tho:'てょ',the:'てぇ',dhi:'でぃ',dhu:'でゅ',dha:'でゃ',dhe:'でぇ',dho:'でょ',twu:'とぅ',dwu:'どぅ',fyu:'ふゅ',xtu:'っ',ltu:'っ',xtsu:'っ',ltsu:'っ',xya:'ゃ',xyu:'ゅ',xyo:'ょ',lya:'ゃ',lyu:'ゅ',lyo:'ょ',xwa:'ゎ',lwa:'ゎ'});
+}
+const STEM=new Set();for(const k in ROMA)for(let i=1;i<k.length;i++)STEM.add(k.slice(0,i));
+function kana(){
+  for(let t=comp.tail;t;t=comp.tail){
+    if(ROMA[t]){comp.yomi+=ROMA[t];comp.tail='';}
+    else if(STEM.has(t))return;
+    else if(t[0]==='n'){comp.yomi+='ん';comp.tail=t.slice(1)}
+    else if(t[0]===t[1]&&/[a-z]/.test(t[0])){comp.yomi+='っ';comp.tail=t.slice(1)}
+    else{comp.yomi+=t[0];comp.tail=t.slice(1)}
+  }
+}
+function flush(){if(comp?.tail){comp.yomi+=comp.tail==='n'?'ん':comp.tail;comp.tail=''}}
+function swap(at,len,text){
+  const v=box.value;box.value=was=v.slice(0,at)+text+v.slice(at+len);
+  box.setSelectionRange(at+text.length,at+text.length);
+}
+function guess(){
+  comp.sel=-1;
+  const y=comp.yomi;if(!y){comp.list=[];return}
+  const own=(S.learn??={})[y];
+  comp.list=Kanji.candidates(y).slice(0,40);
+  if(own&&Object.hasOwn(S.learn,y))comp.list=[{s:own,n:y.length},...comp.list.filter(c=>c.s!==own||c.n!==y.length)];
+}
+function show(){
+  const c=comp.list[comp.sel],t=c?c.s+comp.yomi.slice(c.n):comp.yomi+comp.tail;
+  swap(comp.at,comp.len,t);comp.len=t.length;
+  if(!t)comp=null;
+  pend=comp&&[comp.at,comp.at+comp.len];fresh=null;free=false;commit();strip();
+}
+function strip(){
+  const el=$('cand'),l=comp?.list;el.textContent='';el.hidden=!l?.length;
+  l?.forEach((c,i)=>{
+    const b=document.createElement('button');b.textContent=c.s;if(i===comp.sel)b.className='cur';
+    b.onclick=()=>{if(comp?.list[i]===c)fix(c,true)};el.append(b);
+  });
+  const cur=el.querySelector('.cur');el.scrollLeft=cur?cur.offsetLeft-60:0;
+  const sp=document.querySelector('[data-k=space] span'),en=document.querySelector('[data-k=enter] span');
+  if(sp){sp.textContent=comp?'変換':'';en.innerHTML=comp?'確定':KI.enter}
+}
+function fix(c,learn){
+  const {at,len,yomi,tail}=comp,read=yomi.slice(0,c.n),rest=yomi.slice(c.n);
+  swap(at,len,c.s+rest+tail);
+  if(learn){delete S.learn[read];S.learn[read]=c.s;const ks=Object.keys(S.learn);if(ks.length>600)delete S.learn[ks[0]]}
+  strike(c.s,at);
+  comp=rest||tail?{at:at+c.s.length,len:(rest+tail).length,yomi:rest,tail,sel:-1,list:[]}:null;
+  if(comp)guess();
+  pend=comp&&[comp.at,comp.at+comp.len];save();commit();strip();
+}
+function settle(){                                  // いま見えている形で確定する
+  if(!comp)return;
+  flush();
+  const c=comp.list[comp.sel];
+  if(c){fix(c,true);if(comp)fix({s:comp.yomi+comp.tail,n:comp.yomi.length+1})}
+  else if(comp.yomi){guess();fix({s:comp.yomi,n:comp.yomi.length})}
+}
+function endComp(){if(comp){comp=null;pend=null;strip()}}
+function put(t){
+  settle();
+  const a=box.selectionStart,b=box.selectionEnd;
+  base=null;box.value=box.value.slice(0,a)+t+box.value.slice(b);
+  box.setSelectionRange(a+t.length,a+t.length);typed(false);
+}
+function rub(){
+  if(comp){
+    if(comp.sel>=0)comp.sel=-1;
+    else{if(comp.tail)comp.tail=comp.tail.slice(0,-1);else comp.yomi=comp.yomi.slice(0,-1);guess()}
+    play('erase');buzz(5);show();return;
+  }
+  const b=box.selectionEnd;let a=box.selectionStart;
+  if(a===b){if(!a)return;a-=split(box.value.slice(Math.max(0,a-24),a)).at(-1).length}
+  base=null;box.value=box.value.slice(0,a)+box.value.slice(b);box.setSelectionRange(a,a);typed(false);
+}
+function compose(add){
+  if(comp?.sel>=0){fix(comp.list[comp.sel],true)}
+  if(!comp){
+    const a=box.selectionStart;swap(a,box.selectionEnd-a,'');
+    comp={at:a,len:0,yomi:'',tail:'',sel:-1,list:[]};
+  }
+  add();guess();play('tick');buzz(6);show();
+}
+const KI={
+  enter:'<svg viewBox="0 0 24 24"><path d="M19 5v8H6M10 8.500L5.500 13l4.500 4.500"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M8 6h13v12H8l-6-6zM12 9.500l5 5M17 9.500l-5 5"/></svg>',
+  shift:'<svg viewBox="0 0 24 24"><path d="M12 4l8 8h-4v7H8v-7H4z"/></svg>'};
+const PAGES={
+  en:['qwertyuiop','asdfghjkl','zxcvbnm'],ja:['qwertyuiop','asdfghjklー','zxcvbnm'],
+  ens:['1234567890','-/:;()\'"&','@#%+=!?'],jas:['1234567890','「」()・…〜:/','!?¥%+=&']};
+let sym=false,sh=0,shAt=0;
+function drawKeys(){
+  const ja=S.lang!=='en',rows=PAGES[(ja?'ja':'en')+(sym?'s':'')];
+  const k=(c,cls='',label=c,name='')=>`<button class="key ${cls}" data-k="${esc[c]||c}"${name?` aria-label="${name}"`:''}><span>${label}</span></button>`;
+  const ch=c=>k(c,'',/[a-z]/.test(c)?c.toUpperCase():esc[c]||c);
+  const row=(r,a='',b='')=>`<div class="kr">${a}${[...r].map(ch).join('')}${b}</div>`,gap='<i class="key gap"></i>';
+  $('keys').innerHTML=row(rows[0])+(rows[1].length<10?row(rows[1],gap,gap):row(rows[1]))
+    +row(rows[2],sym?gap:k('shift','big',KI.shift,'シフト'),k('back','big',KI.back,'一文字消す'))
+    +`<div class="kr">${k('sym','big',sym?'ABC':'123',sym?'文字':'数字と記号')}${k('lang','big',`<b style="font-weight:400"><small class="${ja?'o':''}">あ</small> <small class="${ja?'':'o'}">A</small></b>`,'日本語と英語を切り替える')}${ch(ja?'、':',')}${k('space','bar1','','スペース')}${ch(ja?'。':'.')}${k('enter','big ent',KI.enter,'改行')}</div>`;
+  lit();strip();
+}
+function lit(){const b=document.querySelector('[data-k=shift]');b?.classList.toggle('lit',sh>0);b?.setAttribute('aria-pressed',sh>0)}
+function caps(){                                    // 英語は文の頭だけ大文字にする
+  if(sh!==2)sh=S.lang==='en'&&/(^|\n|[.!?]\s)$/.test(box.value.slice(0,box.selectionStart))?1:0;
+  lit();
+}
+function press(k){
+  wake();
+  if(!focused){box.focus({preventScroll:true});free=false}
+  const ja=S.lang!=='en';
+  if(k==='shift'){const n=performance.now();sh=sh===0?1:sh===1&&n-shAt<400?2:0;shAt=n;play('space');lit();return}
+  if(k==='sym'){sym=!sym;play('tick');drawKeys();return}
+  if(k==='lang'){settle();S.lang=ja?'en':'ja';sym=false;sh=0;save();play('space');drawKeys();caps();return}
+  if(k==='back')rub();
+  else if(k==='enter'){if(comp)settle();else put('\n')}
+  else if(k==='space'){
+    if(comp){
+      if(comp.tail){flush();guess()}
+      comp.sel=(comp.sel+1)%Math.max(1,comp.list.length);play('space');buzz(6);show();
+    }else put(ja?'\u3000':' ');
+  }
+  else if(/^[a-z]$/.test(k)){
+    if(sh)put(k.toUpperCase());
+    else if(ja)compose(()=>{comp.tail+=k;kana()});
+    else put(k);
+  }
+  else if(ja&&(comp||k==='ー'))compose(()=>{flush();comp.yomi+=k});
+  else put(k);
+  caps();
+}
+const held=new Map();
+$('keys').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const b=e.target.closest('button.key');if(!b)return;
+  const k=b.dataset.k,h={b};b.classList.add('down');held.set(e.pointerId,h);
+  press(k);
+  document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.classList.add('down');
+  h.k=k;
+  if(k==='back')h.t=setTimeout(function again(){press('back');h.t=setTimeout(again,70)},420);
+});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{
+  const h=held.get(e.pointerId);if(!h)return;held.delete(e.pointerId);clearTimeout(h.t);
+  setTimeout(()=>{h.b.classList.remove('down');document.querySelector(`[data-k="${CSS.escape(h.k)}"]`)?.classList.remove('down')},45);
+});
+$('keys').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button.key');if(b)press(b.dataset.k)}});
+$('deck').addEventListener('mousedown',e=>e.preventDefault());
+$('deck').addEventListener('contextmenu',e=>e.preventDefault());
+function board(){document.body.classList.toggle('sys',!!S.sys);box.setAttribute('inputmode',S.sys?'text':'none');measure();move()}
+$('kbd').onclick=()=>{wake();endComp();S.sys=!S.sys;save();box.blur();board();paint();box.focus({preventScroll:true})};
+async function dictionary(){
+  try{
+    const [a,b]=await Promise.all(['dict.txt','conn.txt'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()})));
+    const raw=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+    const m=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    Kanji.init(a,new Uint8Array(m));
+    if(comp&&comp.sel<0){guess();strip()}
+  }catch{toast('漢字変換の辞書を読み込めませんでした')}
+}
+
 /* ---------- 起動 ---------- */
 new ResizeObserver(()=>{measure();move()}).observe(stage);
-tone0();measure();load(memo);
+tone0();drawKeys();board();load(memo);setTimeout(dictionary,300);
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
