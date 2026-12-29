@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tsuzuri</title>
-<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper and carriage move under a fixed typing point, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and join a stack of memos. Black typewriter body on a cream background with round black keys, white paper, Japanese (with kanji conversion) and English input.">
+<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper rolls up line by line as you type, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and join a stack of memos. Black typewriter body on a cream background with round black keys, white paper, Japanese (with kanji conversion) and English input.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f3e7">
 <link rel="manifest" href="manifest.webmanifest">
@@ -25,8 +25,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 <body>
 <style>
 #stage{position:fixed;inset:0;height:100dvh;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.car{position:absolute;left:50%;top:0;width:0;height:100%;transition:transform 70ms linear}
-.car.ret{transition:transform .26s cubic-bezier(.3,0,.3,1)}
+.car{position:absolute;left:50%;top:0;width:0;height:100%}
 .paper{position:absolute;top:0;left:calc(var(--cw)*-22 - var(--pad));width:calc(var(--cw)*44 + var(--pad)*2);background:var(--paper);box-shadow:0 0 14px #5a4a2433;transition:transform .13s ease-out;will-change:transform}
 .paper.drag{transition:none}
 .date{position:absolute;top:calc(var(--cw)*3.2);right:var(--pad);color:var(--red);font-size:calc(var(--cw)*1.65);line-height:1;opacity:.85}
@@ -42,10 +41,10 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 .platen{position:absolute;left:calc(var(--cw)*-23.9);width:calc(var(--cw)*47.8);height:54px;bottom:calc(var(--deck) - 18px);background:linear-gradient(#5a5b60,#303136 35%,#17181b);border-radius:5px}
 .platen::before,.platen::after{content:"";position:absolute;top:5px;height:36px;width:11px;background:repeating-linear-gradient(#5b5c62 0 2px,#1c1d20 2px 5px);border-radius:3px}
 .platen::before{left:-12px}.platen::after{right:-12px}
-#point{position:absolute;left:50%;bottom:calc(var(--deck) + 36px);height:var(--lh);width:0;opacity:0;transition:opacity .15s}
+#point{position:absolute;left:50%;bottom:calc(var(--deck) + 36px);height:var(--lh);width:0;opacity:0;transition:opacity .15s,transform 60ms linear}
 .on #point{opacity:1}
 #point b{position:absolute;bottom:0;left:0;width:calc(var(--cw)*1.1);height:3px;background:var(--red)}
-#slug{position:absolute;left:50%;bottom:calc(var(--deck) + 4px);width:calc(var(--cw)*1.5);height:34px;margin-left:calc(var(--cw)*-1.3);border-radius:3px 3px 0 0;background:linear-gradient(90deg,#8d9196,#d5d8db,#8d9196);opacity:0}
+#slug{position:absolute;left:50%;bottom:calc(var(--deck) + 4px);width:calc(var(--cw)*1.5);height:34px;margin-left:calc(var(--cw)*-.25);border-radius:3px 3px 0 0;background:linear-gradient(90deg,#8d9196,#d5d8db,#8d9196);opacity:0}
 #deck{position:absolute;inset:auto 0 0;height:var(--deck);padding:0 max(0px,calc(50% - 290px)) env(safe-area-inset-bottom);background:var(--body);border-top:2px solid var(--edge);color:var(--on);z-index:5;touch-action:none}
 .bar{height:54px;padding:0 6px;display:flex;justify-content:space-between;align-items:center}
 .bar button{width:64px;height:54px;display:grid;place-items:center}
@@ -213,7 +212,7 @@ function locate(rows,at){
 /* ---------- 描画 ---------- */
 const esc={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
 const rnd=n=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);return((n^(n>>>15))>>>0)/4294967296};
-let rows=[[]],html=[],roll=0,free=false,focused=false,lastRow=0;
+let rows=[[]],html=[],roll=0,free=false,focused=false;
 let pend=null,fresh=null;           // [開始,終了]
 let comp=null,seenSel='';           // 専用キーボードで変換中の読み
 function rowHTML(row){
@@ -250,18 +249,17 @@ function paint(){
   $('date').textContent=day(memo.made);
   move();
 }
-function move(ret){
+function move(){
   const [r,c]=locate(rows,box.selectionEnd);
   if(!free)roll=focused?r:rows.length-1;
   const lh=cw*2.5,lead=cw*9;
   const y=H-deckH-36-lh-lead-roll*lh;
   $('paper').style.transform=`translateY(${y}px)`;
   $('paper').style.height=Math.max(H,lead+rows.length*lh+H)+'px';
-  const x=focused&&!free?(COLS/2-c)*cw:0;
-  car.classList.toggle('ret',!!ret||!focused||free||r!==lastRow);
-  car.style.transform=`translateX(${x}px)`;
+  const x=(c-COLS/2)*cw;                            // 紙は左右に動かさず、印字位置のほうを動かす
+  $('point').style.transform=`translateX(${x}px)`;
+  $('slug').style.left=`calc(50% + ${x}px)`;
   stage.classList.toggle('on',focused&&!free&&!(box.selectionStart!==box.selectionEnd));
-  lastRow=r;
 }
 
 /* ---------- 入力 ---------- */
