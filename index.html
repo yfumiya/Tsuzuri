@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Tsuzuri</title>
-<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper and carriage move under a fixed typing point, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and join a stack of memos. Cream typewriter body with round black keys, white paper, Japanese (with kanji conversion) and English input.">
+<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper and carriage move under a fixed typing point, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and join a stack of memos. Black typewriter body on a cream background with round black keys, white paper, Japanese (with kanji conversion) and English input.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f3e7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
 @font-face{font-family:"Special Elite";src:url(special-elite.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light;--bg:#f8f3e7;--body:#ede5d2;--edge:#d9ceb5;--paper:#fffefb;--ink:#1d1d22;--red:#b8301f;--on:#3b372e;
---cw:min(11px,2.43vw);--fs:calc(var(--cw)*1.76);--lh:calc(var(--cw)*3);--pad:calc(var(--cw)*2.6);--lead:calc(var(--cw)*9);--row:min(54px,6.6dvh);--keys:calc(var(--row)*4 + 14px);--deck:calc(56px + var(--keys) + env(safe-area-inset-bottom));--type:"Special Elite","Noto Serif JP","Noto Serif CJK JP",serif}
+:root{color-scheme:light;--bg:#f8f3e7;--body:#1c1c1f;--edge:#8d8a83;--paper:#fffefb;--ink:#1d1d22;--red:#b8301f;--on:#f3ecda;
+--cw:min(10px,2.2vw);--fs:calc(var(--cw)*1.76);--lh:calc(var(--cw)*2.5);--pad:calc(var(--cw)*1.8);--lead:calc(var(--cw)*9);--row:min(54px,6.6dvh);--keys:calc(var(--row)*4 + 14px);--deck:calc(56px + var(--keys) + env(safe-area-inset-bottom));--type:"Special Elite","Noto Serif JP","Noto Serif CJK JP",serif}
 *{box-sizing:border-box;min-width:0}
 .sys{--keys:0px;--deck:calc(56px + env(safe-area-inset-bottom))}
 html,body{height:100%;overscroll-behavior:none}
@@ -27,7 +27,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 #stage{position:fixed;inset:0;height:100dvh;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .car{position:absolute;left:50%;top:0;width:0;height:100%;transition:transform 70ms linear}
 .car.ret{transition:transform .26s cubic-bezier(.3,0,.3,1)}
-.paper{position:absolute;top:0;left:calc(var(--cw)*-14 - var(--pad));width:calc(var(--cw)*28 + var(--pad)*2);background:var(--paper);box-shadow:0 0 14px #5a4a2433;transition:transform .13s ease-out;will-change:transform}
+.paper{position:absolute;top:0;left:calc(var(--cw)*-19 - var(--pad));width:calc(var(--cw)*38 + var(--pad)*2);background:var(--paper);box-shadow:0 0 14px #5a4a2433;transition:transform .13s ease-out;will-change:transform}
 .paper.drag{transition:none}
 .date{position:absolute;top:calc(var(--cw)*3.2);right:var(--pad);color:var(--red);font-size:calc(var(--cw)*1.45);line-height:1;opacity:.85}
 .rows{position:absolute;top:var(--lead);left:var(--pad)}
@@ -38,7 +38,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 .row i.s{background:#b8301f33}
 .row i.n{animation:hit .07s backwards;animation-delay:var(--d,0s)}
 @keyframes hit{from{opacity:0}to{}}
-.platen{position:absolute;left:calc(var(--cw)*-18);width:calc(var(--cw)*36);height:54px;bottom:calc(var(--deck) - 18px);background:linear-gradient(#4a4b50,#26272b 35%,#121316);border-radius:5px}
+.platen{position:absolute;left:calc(var(--cw)*-21.3);width:calc(var(--cw)*42.6);height:54px;bottom:calc(var(--deck) - 18px);background:linear-gradient(#5a5b60,#303136 35%,#17181b);border-radius:5px}
 .platen::before,.platen::after{content:"";position:absolute;top:5px;height:36px;width:11px;background:repeating-linear-gradient(#5b5c62 0 2px,#1c1d20 2px 5px);border-radius:3px}
 .platen::before{left:-12px}.platen::after{right:-12px}
 #point{position:absolute;left:50%;bottom:calc(var(--deck) + 36px);height:var(--lh);width:0;opacity:0;transition:opacity .15s}
@@ -49,7 +49,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 .bar{height:54px;padding:0 6px;display:flex;justify-content:space-between;align-items:center}
 .bar button{width:64px;height:54px;display:grid;place-items:center}
 .bar button:active{transform:translateY(2px)}
-#cand{position:absolute;left:0;right:0;top:0;height:54px;padding:0 8px;background:var(--paper);border-bottom:1px solid var(--edge);display:flex;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;color:var(--ink)}
+#cand{position:absolute;left:0;right:0;top:0;height:54px;padding:0 8px;background:var(--paper);border-bottom:1px solid #d9ceb5;display:flex;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;color:var(--ink)}
 #cand[hidden]{display:none}#cand::-webkit-scrollbar{display:none}
 #cand button{flex:none;height:53px;min-width:48px;padding:0 13px;font-size:19px;white-space:nowrap;border-bottom:3px solid transparent}
 #cand .cur{border-color:var(--red)}
@@ -59,13 +59,13 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 .key{flex:1 1 0;max-width:58px;height:100%;padding:0;display:grid;place-items:center;touch-action:none}
 .key.gap{pointer-events:none;flex-grow:.5}
 .key.big{flex-grow:1.5;max-width:87px}.key.bar1{flex-grow:4.2;max-width:none}
-.key span{display:grid;place-items:center;width:min(calc(100% - 4px),calc(var(--row) - 9px));aspect-ratio:1;border-radius:50%;color:#fbf6e8;font-size:19px;line-height:1;padding-top:3px;background:radial-gradient(circle at 50% 28%,#4b4a4c,#222225 62%);border:2.5px solid #cbc8c0;box-shadow:0 0 0 1px #8b867a,0 4px 0 #8f8a7e,0 6px 7px #4a3c1a55;transition:transform .05s,box-shadow .05s}
+.key span{display:grid;place-items:center;width:min(calc(100% - 4px),calc(var(--row) - 9px));aspect-ratio:1;border-radius:50%;color:#fbf6e8;font-size:19px;line-height:1;padding-top:3px;background:radial-gradient(circle at 50% 28%,#4b4a4c,#222225 62%);border:2.5px solid #cbc8c0;box-shadow:0 0 0 1px #8b867a,0 4px 0 #6d6a63,0 6px 7px #000a;transition:transform .05s,box-shadow .05s}
 .key.big span,.key.bar1 span{aspect-ratio:auto;width:calc(100% - 6px);height:calc(var(--row) - 13px);border-radius:99px;font-size:15px}
 .key.bar1 span{font-size:16px}
 .key svg{width:21px;height:21px;margin-top:-3px}
 .key.ent span{background:radial-gradient(circle at 50% 20%,#d4503d,#a52a1a 70%)}
-.key.lit span{border-color:#d4503d;box-shadow:0 0 0 1px #a52a1a,0 4px 0 #8f8a7e,0 6px 7px #4a3c1a55}
-.key.down span{transform:translateY(4px);box-shadow:0 0 0 1px #8b867a,0 0 0 #8f8a7e,0 1px 2px #4a3c1a66}
+.key.lit span{border-color:#d4503d;box-shadow:0 0 0 1px #a52a1a,0 4px 0 #6d6a63,0 6px 7px #000a}
+.key.down span{transform:translateY(4px);box-shadow:0 0 0 1px #8b867a,0 0 0 #6d6a63,0 1px 2px #000a}
 .key small{font-size:15px;opacity:.5}.key small.o{opacity:1}
 #mute.off .wave{display:none}#mute:not(.off) .cross{display:none}
 #in{position:absolute;left:0;width:100%;bottom:calc(var(--deck) + 40px);height:24px;opacity:0;font-size:16px;border:0;padding:0;resize:none;pointer-events:none;white-space:pre;overflow:hidden}
@@ -114,7 +114,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 <script src="kanji.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id), KEY='tsuzuri.v1', COLS=28;
+const $=id=>document.getElementById(id), KEY='tsuzuri.v1', COLS=38;
 const box=$('in'), car=$('car'), rowsEl=$('rows'), stage=$('stage');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -171,7 +171,7 @@ function play(name,delay=0){
 }
 function buzz(p){if(S.sound)try{navigator.vibrate?.(p)}catch{}}
 
-/* ---------- 組版(半角28字の等幅グリッド) ---------- */
+/* ---------- 組版(半角38字の等幅グリッド) ---------- */
 const seg=window.Intl?.Segmenter?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;
 const split=s=>seg?Array.from(seg.segment(s),x=>x.segment):Array.from(s);
 const HANG='、。,.!?」』)】〕》〉ー…っゃゅょッャュョ,.!?;:)';
@@ -234,7 +234,7 @@ function rowHTML(row){
 let cw=10,H=600,deckH=64;
 function measure(){
   const p=$('paper').getBoundingClientRect();
-  cw=$('paper').offsetWidth/(COLS+5.2);H=stage.clientHeight;deckH=$('deck').offsetHeight;
+  cw=$('paper').offsetWidth/(COLS+3.6);H=stage.clientHeight;deckH=$('deck').offsetHeight;
 }
 function paint(){
   seenSel=box.selectionStart+'/'+box.selectionEnd;
@@ -252,7 +252,7 @@ function paint(){
 function move(ret){
   const [r,c]=locate(rows,box.selectionEnd);
   if(!free)roll=focused?r:rows.length-1;
-  const lh=cw*3,lead=cw*9;
+  const lh=cw*2.5,lead=cw*9;
   const y=H-deckH-36-lh-lead-roll*lh;
   $('paper').style.transform=`translateY(${y}px)`;
   $('paper').style.height=Math.max(H,lead+rows.length*lh+H)+'px';
@@ -343,19 +343,19 @@ stage.addEventListener('pointermove',e=>{
   if(!g.moved&&Math.abs(dy)>9&&rows.length>1){g.moved=true;free=true;$('paper').classList.add('drag')}
   if(!g.moved)return;
   const t=performance.now();g.v=(e.clientY-g.ly)/Math.max(1,t-g.t);g.ly=e.clientY;g.t=t;
-  turn(g.roll-dy/(cw*3));
+  turn(g.roll-dy/(cw*2.5));
 });
 function lift(e){
   if(!g||e.pointerId!==g.id)return;
   const k=g;g=null;
   if(k.moved){
     let v=performance.now()-k.t>80?0:k.v,last=performance.now();
-    const step=n=>{const dt=Math.min(40,n-last);last=n;v*=Math.pow(.995,dt);turn(roll-v*dt/(cw*3));
+    const step=n=>{const dt=Math.min(40,n-last);last=n;v*=Math.pow(.995,dt);turn(roll-v*dt/(cw*2.5));
       if(Math.abs(v)>.03&&roll>0&&roll<rows.length-1)glide=requestAnimationFrame(step);else $('paper').classList.remove('drag')};
     glide=requestAnimationFrame(step);return;
   }
   if(e.type==='pointercancel')return;
-  const b=rowsEl.getBoundingClientRect(),r=Math.floor((k.y-b.top)/(cw*3)),x=(k.x-b.left)/cw;
+  const b=rowsEl.getBoundingClientRect(),r=Math.floor((k.y-b.top)/(cw*2.5)),x=(k.x-b.left)/cw;
   let at=box.value.length;
   if(k.y<H-deckH-34&&r>=0&&r<rows.length&&x>-3&&x<COLS+3){
     const row=rows[r],hit=row.find(q=>q.c==='\n'||x<q.x+q.w/2);
