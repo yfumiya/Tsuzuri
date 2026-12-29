@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tsuzuri</title>
-<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper rolls up line by line as you type, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and join a stack of memos. Black typewriter body on a cream background with round black keys, white paper, Japanese (with kanji conversion) and English input.">
+<meta name="claude:search" content="Tsuzuri is a memo pad that types like a typewriter. The paper rolls up line by line as you type, with key sounds, a line bell and uneven ink. Finished sheets are pulled out and lie scattered on the desk above, where they can be moved or tapped to reopen. Black typewriter body on a cream background with round black keys, white paper, Japanese (with kanji conversion) and English input.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f3e7">
 <link rel="manifest" href="manifest.webmanifest">
@@ -38,6 +38,12 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 .row i.s{background:#b8301f33}
 .row i.n{animation:hit .07s backwards;animation-delay:var(--d,0s)}
 @keyframes hit{from{opacity:0}to{}}
+#desk{position:absolute;inset:0;pointer-events:none}
+.sys #desk{display:none}
+.card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);padding:32px 12px 0;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;text-align:left;background:var(--paper);box-shadow:0 1px 3px #4a3c1a3d,0 5px 12px #4a3c1a2e;pointer-events:auto;touch-action:none;transform:translate(calc(var(--cx)*1px - 50%),calc(var(--cy)*1px - 50%)) rotate(var(--r));transition:box-shadow .15s,scale .15s}
+.card.up{scale:1.05;box-shadow:0 3px 6px #4a3c1a3d,0 16px 26px #4a3c1a4d}
+.card time{position:absolute;right:11px;top:11px;color:var(--red);font-size:13px;line-height:1}
+.card p{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.88}
 .platen{position:absolute;left:calc(var(--cw)*-23.9);width:calc(var(--cw)*47.8);height:54px;bottom:calc(var(--deck) - 18px);background:linear-gradient(#5a5b60,#303136 35%,#17181b);border-radius:5px}
 .platen::before,.platen::after{content:"";position:absolute;top:5px;height:36px;width:11px;background:repeating-linear-gradient(#5b5c62 0 2px,#1c1d20 2px 5px);border-radius:3px}
 .platen::before{left:-12px}.platen::after{right:-12px}
@@ -71,6 +77,7 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 #in{position:absolute;left:0;width:100%;bottom:calc(var(--deck) + 40px);height:24px;opacity:0;font-size:16px;border:0;padding:0;resize:none;pointer-events:none;white-space:pre;overflow:hidden}
 </style>
 <main id="stage">
+  <div id="desk"></div>
   <div class="car" id="car">
     <div class="paper" id="paper"><div class="date" id="date"></div><div class="rows" id="rows"></div></div>
     <div class="platen"></div>
@@ -325,7 +332,7 @@ document.addEventListener('selectionchange',()=>{if(focused&&box.value===was&&se
 let g=null,glide=0;
 stage.addEventListener('pointerdown',e=>{
   wake();
-  if(e.target.closest('#deck'))return;
+  if(e.target.closest('#deck,.card'))return;
   e.preventDefault();cancelAnimationFrame(glide);
   g={id:e.pointerId,y:e.clientY,x:e.clientX,roll,moved:false,v:0,ly:e.clientY,t:performance.now()};
   try{stage.setPointerCapture(e.pointerId)}catch{}
@@ -371,27 +378,98 @@ function feed(){
 function load(m){
   memo=m;S.cur=m.id;pend=fresh=base=comp=null;strip();free=false;
   box.value=was=m.text;box.setSelectionRange(m.text.length,m.text.length);
-  save();paint();caps();
+  save();paint();caps();desk();
 }
 for(const id of['pull','mute','kbd'])$(id).addEventListener('pointerdown',e=>e.preventDefault());
 $('pull').onclick=()=>{
   wake();endComp();
   if(!box.value.trim())return;
   const hadFocus=focused;
-  if(!calm){
-    const old=$('paper').cloneNode(true);old.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));old.removeAttribute('id');
-    car.insertBefore(old,$('paper').nextSibling);
-    const y=$('paper').style.transform;
-    old.animate([{transform:y},{transform:`${y} translateY(-40px)`,offset:.2},{transform:`translateY(${-old.offsetHeight-80}px) rotate(-2deg)`}],{duration:520,easing:'cubic-bezier(.5,0,.8,.6)'}).onfinish=()=>old.remove();
-  }
   play('zip');buzz(30);
-  const m=blank();S.memos.unshift(m);
+  const m=blank(),old=memo,from=$('paper').getBoundingClientRect();
+  S.memos.unshift(m);old.z=Date.now();
   if(hadFocus&&base!==null){box.blur()}
-  load(m);feed();
+  load(m);feed();fly(old,from);
   if(hadFocus)box.focus({preventScroll:true});
 };
 function tone0(){$('mute').classList.toggle('off',!S.sound);$('mute').setAttribute('aria-pressed',S.sound)}
 $('mute').onclick=()=>{S.sound=!S.sound;save();tone0();wake();if(S.sound)setTimeout(()=>play('strike'),60)};
+
+/* ---------- 机 ---------- */
+const DESK=4, SPOTS=[[.29,.70],[.71,.63],[.30,.27],[.70,.22]];
+const inner=(v,a,b)=>Math.max(a,Math.min(b,v));
+let W=400,D=300,cardW=170,cardH=130;                // D:白紙のときに見えている机の高さ
+function change(m){                                 // いまの紙を机に戻して、m を入れる
+  if(memo.text.trim())memo.z=Date.now();else S.memos=S.memos.filter(q=>q!==memo);
+  load(m);
+}
+const last=m=>Math.max(m.edited,m.z||0);
+function where(m){                                  // カードの中心と傾き
+  const h=[...m.id].reduce((t,c)=>Math.imul(t,31)+c.charCodeAt(0)|0,7);
+  const [x,y]=m.pos||[SPOTS[m.spot][0]+(rnd(h)-.5)*.07,SPOTS[m.spot][1]+(rnd(h+1)-.5)*.07];
+  return{x:inner(x*W,cardW*.4,W-cardW*.4),y:inner(y*D,cardH*.5+4,Math.max(cardH*.5+4,D-46+cardH*.5)),r:(rnd(h+2)-.5)*11};
+}
+function desk(){
+  const el=$('desk');W=stage.clientWidth;D=H-deckH-36-cw*11.5;
+  cardW=Math.min(W*.44,210);cardH=Math.min(cardW*.8,D*.47);
+  el.textContent='';el.style.setProperty('--w',cardW+'px');el.style.setProperty('--h',cardH+'px');
+  if(D<170)return;
+  const on=S.memos.filter(m=>m!==memo&&m.text.trim()).sort((a,b)=>last(b)-last(a)).slice(0,DESK);
+  const used=[];
+  for(const m of on)if(!m.pos&&m.spot!=null){if(used.includes(m.spot))m.spot=null;else used.push(m.spot)}
+  for(const m of on)if(!m.pos&&m.spot==null){       // いちばん空いている場所に置く
+    const near=on.filter(q=>q!==m&&(q.pos||q.spot!=null)).map(where);
+    let best=-1;
+    SPOTS.forEach((p,i)=>{const d=Math.min(9999,...near.map(q=>Math.hypot(q.x-p[0]*W,q.y-p[1]*D)));if(d>best+1){best=d;m.spot=i}});
+  }
+  for(const m of on.reverse()){
+    const b=document.createElement('button'),t=document.createElement('time'),p=document.createElement('p'),w=where(m);
+    b.className='card';b.dataset.id=m.id;t.textContent=day(m.made);p.textContent=m.text.trim().slice(0,160);b.append(t,p);
+    b.style.setProperty('--cx',w.x);b.style.setProperty('--cy',w.y);b.style.setProperty('--r',w.r.toFixed(1)+'deg');
+    hold(b,m);el.append(b);
+  }
+}
+function fly(m,from){                               // 抜いた紙が机の置き場所まで動く
+  const b=$('desk').querySelector(`[data-id="${m.id}"]`);
+  if(!b||calm)return;
+  const w=where(m),k=from.width/cardW;
+  const at=(x,y,s,r)=>`translate(${x-cardW/2}px,${y-cardH/2}px) rotate(${r}deg) scale(${s})`;
+  const y=from.top+cardH*k/2;
+  b.animate([{transform:at(from.left+from.width/2,y,k,0)},{transform:at(from.left+from.width/2,y-50,k,0),offset:.25},{transform:at(w.x,w.y,1,w.r)}],{duration:560,easing:'cubic-bezier(.4,0,.2,1)'});
+}
+function pick(m){                                   // 机の紙をタイプライターに入れる
+  wake();endComp();
+  const old=memo,from=$('paper').getBoundingClientRect(),had=focused;
+  change(m);play('zip');play('ret',.3);buzz(20);feed();
+  if(old.text.trim())fly(old,from);
+  if(had)box.focus({preventScroll:true});
+}
+function hold(b,m){
+  let d=null;
+  b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('pointerdown',e=>{
+    if(d||e.button)return;
+    e.preventDefault();wake();const w=where(m);
+    d={id:e.pointerId,px:e.clientX,py:e.clientY,x:w.x,y:w.y,go:false};
+    try{b.setPointerCapture(e.pointerId)}catch{}
+  });
+  b.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.px,dy=e.clientY-d.py;
+    if(!d.go){if(Math.hypot(dx,dy)<9)return;d.go=true;b.classList.add('up');$('desk').append(b);b.setPointerCapture(e.pointerId);buzz(6)}
+    m.pos=[(d.x+dx)/W,(d.y+dy)/D];const w=where(m);
+    b.style.setProperty('--cx',w.x);b.style.setProperty('--cy',w.y);
+  });
+  const end=e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const k=d;d=null;b.classList.remove('up');
+    if(k.go){const w=where(m);m.pos=[w.x/W,w.y/D];m.z=Date.now();save();play('tick')}
+    else if(e.type==='pointerup')pick(m);
+  };
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('click',e=>{if(e.detail===0)pick(m)});
+}
 
 /* ---------- メモの束 ---------- */
 const IC={copy:'<svg viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></svg>'};
@@ -412,18 +490,18 @@ function list(){
     s.innerHTML=`<button class="go"><p></p></button><time></time><div><button aria-label="コピー">${IC.copy}</button><button aria-label="捨てる">${IC.del}</button></div>`;
     s.querySelector('p').textContent=m.text.trim();s.querySelector('time').textContent=day(m.made);
     const [go,cp,del]=s.querySelectorAll('button');
-    go.onclick=()=>{shut();if(m!==memo){if(!memo.text.trim())S.memos=S.memos.filter(q=>q!==memo);load(m)}wake();play('ret');feed()};
+    go.onclick=()=>{shut();if(m!==memo)change(m);wake();play('ret');feed()};
     cp.onclick=()=>copy(m.text);
     del.onclick=()=>{
       const at=S.memos.indexOf(m),cur=m===memo;
       S.memos.splice(at,1);
       let sub=null;if(cur){sub=blank();S.memos.unshift(sub);load(sub)}
-      save();list();
+      save();list();desk();
       toast('メモを捨てました',()=>{
         if(sub&&!sub.text)S.memos=S.memos.filter(q=>q!==sub);
         S.memos.splice(at,0,m);
         if(sub&&memo===sub&&!sub.text)load(m);
-        save();if(!$('pile').hidden)list();
+        save();if(!$('pile').hidden)list();desk();
       });
     };
     el.append(s);
@@ -591,7 +669,7 @@ for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{
 $('keys').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('button.key');if(b)press(b.dataset.k)}});
 $('deck').addEventListener('mousedown',e=>e.preventDefault());
 $('deck').addEventListener('contextmenu',e=>e.preventDefault());
-function board(){document.body.classList.toggle('sys',!!S.sys);box.setAttribute('inputmode',S.sys?'text':'none');measure();move()}
+function board(){document.body.classList.toggle('sys',!!S.sys);box.setAttribute('inputmode',S.sys?'text':'none');measure();move();desk()}
 $('kbd').onclick=()=>{wake();endComp();S.sys=!S.sys;save();box.blur();board();paint();box.focus({preventScroll:true})};
 async function dictionary(){
   try{
@@ -604,7 +682,7 @@ async function dictionary(){
 }
 
 /* ---------- 起動 ---------- */
-new ResizeObserver(()=>{measure();move()}).observe(stage);
+new ResizeObserver(()=>{measure();move();desk()}).observe(stage);
 tone0();drawKeys();board();load(memo);setTimeout(dictionary,300);
 if('serviceWorker'in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
