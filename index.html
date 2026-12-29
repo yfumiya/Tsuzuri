@@ -40,9 +40,9 @@ svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-wi
 @keyframes hit{from{opacity:0}to{}}
 #desk{position:absolute;inset:0;pointer-events:none}
 .sys #desk{display:none}
-.card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);padding:32px 12px 0;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;text-align:left;background:var(--paper);box-shadow:0 1px 3px #4a3c1a3d,0 5px 12px #4a3c1a2e;pointer-events:auto;touch-action:none;transform:translate(calc(var(--cx)*1px - 50%),calc(var(--cy)*1px - 50%)) rotate(var(--r));transition:box-shadow .15s,scale .15s}
+.card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);padding:29px 10px 0;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;text-align:left;background:var(--paper);box-shadow:0 1px 3px #4a3c1a3d,0 5px 12px #4a3c1a2e;pointer-events:auto;touch-action:none;transform:translate(calc(var(--cx)*1px - 50%),calc(var(--cy)*1px - 50%)) rotate(var(--r));transition:box-shadow .15s,scale .15s}
 .card.up{scale:1.05;box-shadow:0 3px 6px #4a3c1a3d,0 16px 26px #4a3c1a4d}
-.card time{position:absolute;right:11px;top:11px;color:var(--red);font-size:13px;line-height:1}
+.card time{position:absolute;right:10px;top:10px;color:var(--red);font-size:13px;line-height:1}
 .card p{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.88}
 .platen{position:absolute;left:calc(var(--cw)*-23.9);width:calc(var(--cw)*47.8);height:54px;bottom:calc(var(--deck) - 18px);background:linear-gradient(#5a5b60,#303136 35%,#17181b);border-radius:5px}
 .platen::before,.platen::after{content:"";position:absolute;top:5px;height:36px;width:11px;background:repeating-linear-gradient(#5b5c62 0 2px,#1c1d20 2px 5px);border-radius:3px}
@@ -396,7 +396,9 @@ function tone0(){$('mute').classList.toggle('off',!S.sound);$('mute').setAttribu
 $('mute').onclick=()=>{S.sound=!S.sound;save();tone0();wake();if(S.sound)setTimeout(()=>play('strike'),60)};
 
 /* ---------- 机 ---------- */
-const DESK=4, SPOTS=[[.29,.70],[.71,.63],[.30,.27],[.70,.22]];
+// 置き場所は [左右(-1 左、0 中央、1 右), 高さ]。枚数が増えるほど紙を小さくする
+const DESK=10, SPOTS=[[-1,.75],[1,.70],[-1,.27],[1,.22],[0,.38],[0,.12],[0,.87],[-1,.51],[1,.46],[0,.63]];
+const spotX=s=>.5+s*(.48-cardW/W/2);
 const inner=(v,a,b)=>Math.max(a,Math.min(b,v));
 let W=400,D=300,cardW=170,cardH=130;                // D:白紙のときに見えている机の高さ
 function change(m){                                 // いまの紙を机に戻して、m を入れる
@@ -406,21 +408,21 @@ function change(m){                                 // いまの紙を机に戻�
 const last=m=>Math.max(m.edited,m.z||0);
 function where(m){                                  // カードの中心と傾き
   const h=[...m.id].reduce((t,c)=>Math.imul(t,31)+c.charCodeAt(0)|0,7);
-  const [x,y]=m.pos||[SPOTS[m.spot][0]+(rnd(h)-.5)*.07,SPOTS[m.spot][1]+(rnd(h+1)-.5)*.07];
+  const [x,y]=m.pos||[spotX(SPOTS[m.spot][0])+(rnd(h)-.5)*.05,SPOTS[m.spot][1]+(rnd(h+1)-.5)*.05];
   return{x:inner(x*W,cardW*.4,W-cardW*.4),y:inner(y*D,cardH*.5+4,Math.max(cardH*.5+4,D-46+cardH*.5)),r:(rnd(h+2)-.5)*11};
 }
 function desk(){
   const el=$('desk');W=stage.clientWidth;D=H-deckH-36-cw*11.5;
-  cardW=Math.min(W*.44,210);cardH=Math.min(cardW*.8,D*.47);
+  const on=S.memos.filter(m=>m!==memo&&m.text.trim()).sort((a,b)=>last(b)-last(a)).slice(0,DESK);
+  cardW=Math.min(W*(on.length<=4?.44:on.length<=6?.38:.34),210);cardH=Math.min(cardW*(on.length<=6?.8:.68),D*.47);
   el.textContent='';el.style.setProperty('--w',cardW+'px');el.style.setProperty('--h',cardH+'px');
   if(D<170)return;
-  const on=S.memos.filter(m=>m!==memo&&m.text.trim()).sort((a,b)=>last(b)-last(a)).slice(0,DESK);
   const used=[];
   for(const m of on)if(!m.pos&&m.spot!=null){if(used.includes(m.spot))m.spot=null;else used.push(m.spot)}
   for(const m of on)if(!m.pos&&m.spot==null){       // いちばん空いている場所に置く
     const near=on.filter(q=>q!==m&&(q.pos||q.spot!=null)).map(where);
     let best=-1;
-    SPOTS.forEach((p,i)=>{const d=Math.min(9999,...near.map(q=>Math.hypot(q.x-p[0]*W,q.y-p[1]*D)));if(d>best+1){best=d;m.spot=i}});
+    SPOTS.forEach((p,i)=>{const d=Math.min(9999,...near.map(q=>Math.hypot(q.x-spotX(p[0])*W,q.y-p[1]*D)));if(d>best+1){best=d;m.spot=i}});
   }
   for(const m of on.reverse()){
     const b=document.createElement('button'),t=document.createElement('time'),p=document.createElement('p'),w=where(m);
